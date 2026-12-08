@@ -112,7 +112,10 @@ export async function turbopackAnalyze(
     analyzeEventsSpan.stop()
     backgroundLogCompilationEvents(project, { parentSpan: analyzeEventsSpan })
 
-    await project.writeAnalyzeData(analyzeContext.appDirOnly)
+    const analyzeResult = await project.writeAnalyzeData(
+      analyzeContext.appDirOnly
+    )
+    printBuildErrors(analyzeResult, dev)
 
     const shutdownPromise = project.shutdown()
 

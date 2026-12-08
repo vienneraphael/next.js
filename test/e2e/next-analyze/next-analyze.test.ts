@@ -996,4 +996,26 @@ describe('next analyze', () => {
       })
     })
   })
+
+  it('fails on native compilation errors instead of reporting success', async () => {
+    await next.patchFile(
+      'app/broken/page.tsx',
+      [
+        "import value from './missing-module'",
+        'export default function Page() {',
+        '  return <p>{value}</p>',
+        '}',
+      ].join('\n'),
+      async () => {
+        const { exitCode, stderr } = await next.runCommand([
+          'analyze',
+          '--output',
+        ])
+        expect(exitCode).not.toBe(0)
+        expect(stderr).toContain(
+          "Module not found: Can't resolve './missing-module'"
+        )
+      }
+    )
+  })
 })
